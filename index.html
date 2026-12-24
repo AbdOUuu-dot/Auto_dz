@@ -1,20 +1,32 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoDZ | بيع وشراء وكراء السيارات في الجزائر</title>
+  <title>BSR AUTO | بيع، شراء وكراء السيارات</title>
   <style>
     :root {
-      --bg: #0f0f10;
-      --surface: #18181b;
-      --surface-2: #222226;
-      --border: #2e2e33;
-      --text: #f4f4f5;
+      --bg: #ffffff;
+      --surface: #f4f4f6;
+      --surface-2: #e9e9ee;
+      --border: #d4d4dc;
+      --text: #111115;
+      --muted: #5b5b66;
+      --accent: #111115;
+      --accent-text: #ffffff;
+      --pink: #ff4fa3;
+      --green: #16a34a;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f12;
+      --surface: #18181d;
+      --surface-2: #23232a;
+      --border: #32323c;
+      --text: #f4f4f6;
       --muted: #a1a1aa;
       --accent: #ffffff;
-      --accent-text: #0f0f10;
-      --green: #22c55e;
+      --accent-text: #0f0f12;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
@@ -22,475 +34,711 @@
     body {
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 60px;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+      padding-bottom: 84px;
     }
+
+    /* 1. Pixel Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #ffffff;
+      color: #111115;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .pixel-sign {
+      border: 4px solid #111115;
+      background: #fff6fa;
+      padding: 10px 18px;
+      margin-bottom: 18px;
+      box-shadow: 6px 6px 0 #111115;
+      transform: translateY(-18px) scale(0.8);
+      opacity: 0;
+      transition: all 0.35s steps(4);
+      text-align: center;
+    }
+    .pixel-sign.show { opacity: 1; transform: translateY(0) scale(1); }
+    .pixel-sign-text {
+      font-family: "Courier New", monospace;
+      font-weight: 900;
+      font-size: clamp(14px, 3.6vw, 20px);
+      letter-spacing: 1px;
+      color: #111115;
+      image-rendering: pixelated;
+    }
+
+    .pixel-road-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      height: 82px;
+      overflow: hidden;
+    }
+
+    .pixel-road {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        #111115 0 16px,
+        #ffffff 16px 24px,
+        #111115 24px 40px
+      );
+      border-top: 3px solid #111115;
+      border-bottom: 3px solid #111115;
+    }
+
+    .pixel-car-mover {
+      position: absolute;
+      bottom: 18px;
+      right: -120px;
+      width: 96px;
+      height: 48px;
+      animation: carDrive 3.1s linear forwards;
+    }
+
+    @keyframes carDrive {
+      0%   { right: -110px; }
+      38%  { right: calc(50% - 48px); }
+      62%  { right: calc(50% - 48px); }
+      100% { right: calc(100% + 110px); }
+    }
+
+    .pixel-loading {
+      margin-top: 14px;
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #3f3f46;
+    }
+
+    /* 2. Auth Screen (White) */
+    #authScreen {
+      min-height: 100vh;
+      background: #ffffff;
+      color: #111115;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #authScreen.active { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f4f4f5;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #52525b;
+    }
+    .auth-tab.active { background: #111115; color: #ffffff; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #27272a; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    #authScreen input, #authScreen select {
+      background: #f9fafb;
+      color: #111115;
+      border-color: #d4d4d8;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    #authScreen .btn { background: #111115; color: #ffffff; }
+
+    .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .social-btn {
+      background: #fff;
+      color: #111115;
+      border: 1px solid #d4d4d8;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .note-hint { font-size: 12px; color: #71717a; margin-top: 10px; text-align: center; }
+
+    /* App Shell */
+    #appShell { display: none; }
+    #appShell.active { display: block; }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(15, 15, 16, 0.9);
-      backdrop-filter: blur(10px);
+      z-index: 40;
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
-    }
-
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-
-    .nav {
+      height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
+      padding: 0 14px;
     }
 
-    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-    .logo span { color: var(--muted); font-weight: 400; }
-
-    .btn {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 14px;
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
       cursor: pointer;
-      transition: opacity 0.2s;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      display: grid;
+      place-items: center;
     }
-    .btn:hover { opacity: 0.9; }
 
-    .btn-outline {
+    .brand-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      font-size: 17px;
+    }
+    .brand-badge {
+      background: var(--pink);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: "Courier New", monospace;
+    }
+
+    /* Side Drawer (Left) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 70;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 80;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-title { font-weight: 800; font-size: 15px; padding: 4px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .drawer-item {
+      text-align: right;
       background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: var(--surface-2); }
-
-    .btn-whatsapp {
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid #374151;
-      width: 100%;
-    }
-    .btn-whatsapp:hover { background: #22c55e; color: #052e16; border-color: #22c55e; }
-
-    .hero { padding: 36px 0 24px; text-align: center; }
-    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; margin-bottom: 8px; }
-    .hero p { color: var(--muted); font-size: 15px; max-width: 560px; margin: 0 auto; }
-
-    .filters {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 24px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 720px) {
-      .filters { grid-template-columns: 2fr 1fr 1fr; }
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .tab {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 999px;
+      border: none;
+      padding: 11px 12px;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
-    .tab.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
+    .drawer-item:hover, .drawer-item.active { background: var(--surface); }
 
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: #71717a; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-
+    /* Main Content */
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .section-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 680px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 
-    .card-img {
-      position: relative;
-      height: 190px;
-      background: #27272a;
-      overflow: hidden;
-    }
-    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .car-img { width: 100%; height: 175px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+    .car-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); }
+    .price { font-size: 17px; font-weight: 800; margin: 6px 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row-gap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(15, 15, 16, 0.85);
-      color: #fff;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
-    .badge.rent { background: #14532d; color: #bbf7d0; border-color: #166534; }
-
-    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .car-title { font-size: 17px; font-weight: 700; }
-    .car-price { font-size: 18px; font-weight: 800; color: #fff; }
-    .car-price span { font-size: 13px; font-weight: 400; color: var(--muted); }
-
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .meta span {
-      background: var(--surface-2);
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    .agency {
-      font-size: 13px;
-      color: var(--muted);
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .verified { color: var(--green); font-size: 12px; font-weight: 700; }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 40px 16px;
-      grid-column: 1 / -1;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
-
-    /* Modal */
-    .modal-backdrop {
+    /* Bottom Nav (4 items from far right: الرئيسية، بحث، إضافة إعلان، حساب) */
+    .bottom-nav {
       position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 440px;
-      padding: 20px;
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; }
-    .close-btn { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+    .nav-btn.active { color: var(--text); }
+    .nav-btn span:first-child { font-size: 17px; }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 120;
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="container nav">
-      <div class="logo">Auto<span>DZ</span></div>
-      <button class="btn" onclick="openModal()">+ أضف سيارة / وكالة</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <h1>بيع، شراء وكراء السيارات في مكان واحد</h1>
-      <p>إعلانات موثقة للبيع بين الخواص والمعارض، بالإضافة إلى وكالات كراء سيارات معتمدة بأسعار واضحة.</p>
-    </section>
-
-    <div class="tabs">
-      <button class="tab active" data-type="all">الكل</button>
-      <button class="tab" data-type="rent">كراء (وكالات معتمدة)</button>
-      <button class="tab" data-type="sale">بيع وشراء</button>
+  <!-- 1. Pixel Splash -->
+  <div id="splash">
+    <div class="pixel-sign" id="pixelSign">
+      <div class="pixel-sign-text">WELCOME BSR AUTO</div>
     </div>
 
-    <div class="filters">
-      <input type="text" id="searchInput" placeholder="ابحث عن سيارة أو وكالة (مثلاً: Clio 5، Ibiza)..." />
-      <select id="wilayaSelect">
-        <option value="all">كل الولايات</option>
-        <option value="الجزائر العاصمة">الجزائر العاصمة</option>
-        <option value="وهران">وهران</option>
-        <option value="قسنطينة">قسنطينة</option>
-        <option value="البليدة">البليدة</option>
-      </select>
-      <select id="sortSelect">
-        <option value="default">الترتيب الافتراضي</option>
-        <option value="asc">الأرخص أولاً</option>
-        <option value="desc">الأغلى أولاً</option>
-      </select>
-    </div>
-
-    <div class="grid" id="carsGrid"></div>
-  </main>
-
-  <!-- Modal -->
-  <div class="modal-backdrop" id="modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>أضف إعلانك أو سجل وكالتك</h3>
-        <button class="close-btn" onclick="closeModal()">&times;</button>
+    <div class="pixel-road-wrap">
+      <div class="pixel-car-mover" aria-hidden="true">
+        <svg viewBox="0 0 24 12" width="96" height="48" shape-rendering="crispEdges">
+          <rect x="5" y="2" width="11" height="4" fill="#ff4fa3"/>
+          <rect x="7" y="3" width="3" height="2" fill="#ffffff"/>
+          <rect x="11" y="3" width="3" height="2" fill="#ffffff"/>
+          <rect x="2" y="6" width="19" height="4" fill="#ff4fa3"/>
+          <rect x="20" y="7" width="2" height="2" fill="#ffe066"/>
+          <rect x="4" y="9" width="4" height="3" fill="#111115"/>
+          <rect x="16" y="9" width="4" height="3" fill="#111115"/>
+        </svg>
       </div>
-      <p style="font-size:13px; color: var(--muted);">سيتم إرسال المعلومات للمراجعة السريعة عبر واتساب قبل نشرها على الموقع.</p>
-      <select id="mType">
-        <option value="وكالة كراء سيارات">أنا وكالة كراء سيارات (نشر أسطول)</option>
-        <option value="بيع سيارة">بيع سيارة (خاص / معرض)</option>
-      </select>
-      <input type="text" id="mName" placeholder="الاسم أو اسم الوكالة" />
-      <input type="text" id="mCar" placeholder="السيارة والموديل (مثلاً: Clio 5 2023)" />
-      <input type="text" id="mWilaya" placeholder="الولاية والبلدية" />
-      <input type="text" id="mPrice" placeholder="السعر (لليوم للكراء أو مليون سنتيم للبيع)" />
-      <button class="btn" onclick="sendToWhatsApp()">إرسال عبر واتساب</button>
+      <div class="pixel-road"></div>
     </div>
+
+    <div class="pixel-loading" id="loadingText">LOADING...</div>
   </div>
 
+  <!-- 2. Auth Screen -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <h2 style="text-align:center; margin-bottom:6px;">BSR AUTO</h2>
+      <p style="text-align:center; font-size:13px; color:#52525b; margin-bottom:16px;">سجل دخولك أو أنشئ حساباً للمتابعة</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">تسجيل دخول</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">حساب جديد</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="field" id="usernameField" style="display:none;">
+          <label>اسم المستخدم</label>
+          <input type="text" id="authUsername" placeholder="مثال: bsr_driver" />
+        </div>
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="authEmail" required placeholder="name@example.com" />
+        </div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <input type="password" id="authPassword" required placeholder="••••••••" />
+        </div>
+        <button class="btn" type="submit" id="authSubmitBtn">دخول</button>
+      </form>
+
+      <div class="social-row">
+        <button class="social-btn" onclick="quickSocial('Google Play')">Google Play</button>
+        <button class="social-btn" onclick="quickSocial('Apple ID')">Apple</button>
+      </div>
+      <p class="note-hint">تسجيل الدخول السريع عبر Google Play / Apple يتطلب ربط خادم خلفي لاحقاً؛ التجربة الحالية تعمل محلياً.</p>
+    </div>
+  </section>
+
+  <!-- 3. App Shell -->
+  <div id="appShell">
+    <header>
+      <button class="icon-btn" onclick="openDrawer()" aria-label="القائمة">☰</button>
+      <div class="brand-center">
+        <span>BSR AUTO</span>
+        <span class="brand-badge">PIXEL</span>
+      </div>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="تبديل المظهر">🌙</button>
+    </header>
+
+    <!-- Left Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-title">قائمة BSR AUTO</div>
+      <button class="drawer-item" data-route="home" onclick="navigate('home')">صفحة رئيسية</button>
+      <button class="drawer-item" data-route="buy" onclick="navigate('buy')">شراء</button>
+      <button class="drawer-item" data-route="sell" onclick="navigate('sell')">بيع</button>
+      <button class="drawer-item" data-route="rent" onclick="navigate('rent')">كراء</button>
+      <button class="drawer-item" data-route="search" onclick="navigate('search')">بحث</button>
+      <button class="drawer-item" data-route="add" onclick="navigate('add')">إضافة إعلان</button>
+      <button class="drawer-item" data-route="my-ads" onclick="navigate('my-ads')">إعلاناتي</button>
+      <button class="drawer-item" data-route="account" onclick="navigate('account')">حسابي</button>
+      <button class="drawer-item" data-route="settings" onclick="navigate('settings')">إعدادات</button>
+    </aside>
+
+    <main class="container" id="viewContainer"></main>
+
+    <!-- Bottom Nav (RTL: 1st on far right = الرئيسية, بحث, إضافة إعلان, حساب) -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-route="home" onclick="navigate('home')">
+        <span>🏠</span><span>رئيسية</span>
+      </button>
+      <button class="nav-btn" data-route="search" onclick="navigate('search')">
+        <span>🔍</span><span>بحث</span>
+      </button>
+      <button class="nav-btn" data-route="add" onclick="navigate('add')">
+        <span>➕</span><span>إضافة إعلان</span>
+      </button>
+      <button class="nav-btn" data-route="account" onclick="navigate('account')">
+        <span>👤</span><span>حساب</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    // بيانات تجريبية — تقدر تبدلها أو تزيد عليها بسهولة
-    const carsData = [
-      {
-        id: 1,
-        title: "Renault Clio 5 Alpine",
-        type: "rent",
-        wilaya: "الجزائر العاصمة",
-        year: 2024,
-        fuel: "Essence",
-        gear: "Manuelle",
-        price: 6500,
-        priceLabel: "6,500 دج",
-        priceUnit: "/ اليوم",
-        agency: "وكالة النخبة للكراء",
-        verified: true,
-        phone: "213550000001",
-        image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 2,
-        title: "Seat Ibiza FR",
-        type: "sale",
-        wilaya: "وهران",
-        year: 2022,
-        fuel: "Essence",
-        gear: "Automatique",
-        price: 345,
-        priceLabel: "345 مليون",
-        priceUnit: "سنتيم",
-        agency: "بائع خاص",
-        verified: false,
-        phone: "213550000002",
-        image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 3,
-        title: "Dacia Sandero Stepway",
-        type: "rent",
-        wilaya: "البليدة",
-        year: 2023,
-        fuel: "Essence",
-        gear: "Manuelle",
-        price: 5000,
-        priceLabel: "5,000 دج",
-        priceUnit: "/ اليوم",
-        agency: "AutoLoc Blida",
-        verified: true,
-        phone: "213550000003",
-        image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 4,
-        title: "Volkswagen Golf 8",
-        type: "rent",
-        wilaya: "الجزائر العاصمة",
-        year: 2024,
-        fuel: "Diesel",
-        gear: "Automatique",
-        price: 12000,
-        priceLabel: "12,000 دج",
-        priceUnit: "/ اليوم",
-        agency: "وكالة النخبة للكراء",
-        verified: true,
-        phone: "213550000001",
-        image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 5,
-        title: "Peugeot 208 Allure",
-        type: "sale",
-        wilaya: "قسنطينة",
-        year: 2021,
-        fuel: "Essence",
-        gear: "Manuelle",
-        price: 270,
-        priceLabel: "270 مليون",
-        priceUnit: "سنتيم",
-        agency: "معرض الأوراس",
-        verified: true,
-        phone: "213550000004",
-        image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 6,
-        title: "Hyundai i20",
-        type: "sale",
-        wilaya: "الجزائر العاصمة",
-        year: 2019,
-        fuel: "Essence",
-        gear: "Manuelle",
-        price: 215,
-        priceLabel: "215 مليون",
-        priceUnit: "سنتيم",
-        agency: "بائع خاص",
-        verified: false,
-        phone: "213550000005",
-        image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=800&q=80"
-      }
+    const STORAGE_KEY = "bsr_auto_state_v1";
+
+    const defaultCars = [
+      { id: 1, title: "Renault Clio 5", mode: "rent", wilaya: "الجزائر", price: "6,500 دج / يوم", agency: "وكالة النخبة للكراء", owner: "system", img: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80" },
+      { id: 2, title: "Seat Ibiza FR", mode: "sale", wilaya: "وهران", price: "345 مليون سنتيم", agency: "بائع خاص", owner: "system", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" },
+      { id: 3, title: "Dacia Sandero Stepway", mode: "rent", wilaya: "البليدة", price: "5,000 دج / يوم", agency: "AutoLoc Blida", owner: "system", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80" }
     ];
 
-    let currentType = "all";
-    const grid = document.getElementById("carsGrid");
-    const searchInput = document.getElementById("searchInput");
-    const wilayaSelect = document.getElementById("wilayaSelect");
-    const sortSelect = document.getElementById("sortSelect");
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+          theme: "light",
+          user: null,
+          cars: defaultCars
+        };
+      } catch {
+        return { theme: "light", user: null, cars: defaultCars };
+      }
+    }
 
-    function renderCars() {
-      const q = searchInput.value.trim().toLowerCase();
-      const wilaya = wilayaSelect.value;
-      const sort = sortSelect.value;
+    let state = loadState();
+    let currentRoute = "home";
+    let authMode = "login";
 
-      let list = carsData.filter(car => {
-        const matchType = currentType === "all" || car.type === currentType;
-        const matchWilaya = wilaya === "all" || car.wilaya === wilaya;
-        const matchQuery = !q || car.title.toLowerCase().includes(q) || car.agency.toLowerCase().includes(q);
-        return matchType && matchWilaya && matchQuery;
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    }
+
+    /* Splash sequence */
+    setTimeout(() => document.getElementById("pixelSign").classList.add("show"), 950);
+    setTimeout(() => {
+      document.getElementById("splash").classList.add("hide");
+      if (state.user) {
+        showApp();
+      } else {
+        document.getElementById("authScreen").classList.add("active");
+      }
+    }, 3200);
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("usernameField").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "دخول" : "إنشاء حساب";
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const username = document.getElementById("authUsername").value.trim() || email.split("@")[0];
+      state.user = { email, username, provider: "Email" };
+      saveState();
+      showApp();
+    }
+
+    function quickSocial(provider) {
+      state.user = { email: "user@bsrauto.dz", username: "bsr_member", provider };
+      saveState();
+      showApp();
+    }
+
+    function showApp() {
+      document.getElementById("authScreen").classList.remove("active");
+      document.getElementById("appShell").classList.add("active");
+      applyTheme();
+      navigate("home");
+    }
+
+    function openDrawer() {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function navigate(route) {
+      currentRoute = route;
+      closeDrawer();
+
+      document.querySelectorAll(".drawer-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.route === route);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.route === route);
       });
 
-      if (sort === "asc") list.sort((a, b) => a.price - b.price);
-      if (sort === "desc") list.sort((a, b) => b.price - a.price);
+      renderView();
+    }
 
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="empty">ما لقيناش سيارات تطابق بحثك حالياً.</div>`;
+    function carCardHTML(car) {
+      const label = car.mode === "rent" ? "كراء (وكالة)" : "بيع";
+      return `
+        <article class="card">
+          <img class="car-img" src="${car.img}" alt="${car.title}" />
+          <div class="car-top">
+            <strong>${car.title}</strong>
+            <span class="tag">${label}</span>
+          </div>
+          <div class="price">${car.price}</div>
+          <div class="muted">${car.wilaya} — ${car.agency}</div>
+        </article>
+      `;
+    }
+
+    function renderView() {
+      const container = document.getElementById("viewContainer");
+
+      if (currentRoute === "home") {
+        container.innerHTML = `
+          <h1 class="section-title">الصفحة الرئيسية — BSR AUTO</h1>
+          <div class="grid">${state.cars.map(carCardHTML).join("")}</div>
+        `;
         return;
       }
 
-      grid.innerHTML = list.map(car => {
-        const msg = encodeURIComponent(`سلام، شفت ${car.title} (${car.wilaya}) في موقع AutoDZ وحاب نستفسر عليها.`);
-        return `
-          <article class="card">
-            <div class="card-img">
-              <img src="${car.image}" alt="${car.title}" />
-              <span class="badge ${car.type === 'rent' ? 'rent' : ''}">
-                ${car.type === 'rent' ? 'للكراء' : 'للبيع'}
-              </span>
-            </div>
-            <div class="card-body">
-              <div class="car-title">${car.title}</div>
-              <div class="car-price">${car.priceLabel} <span>${car.priceUnit}</span></div>
-              <div class="meta">
-                <span>${car.wilaya}</span>
-                <span>${car.year}</span>
-                <span>${car.fuel}</span>
-                <span>${car.gear}</span>
-              </div>
-              <div class="agency">
-                <span>${car.agency}</span>
-                ${car.verified ? '<span class="verified">✓ موثقة</span>' : ''}
-              </div>
-              <a class="btn btn-whatsapp" target="_blank" href="https://wa.me/${car.phone}?text=${msg}">
-                تواصل عبر واتساب
-              </a>
-            </div>
-          </article>
+      if (currentRoute === "buy" || currentRoute === "sell") {
+        const list = state.cars.filter(c => c.mode === "sale");
+        container.innerHTML = `
+          <h1 class="section-title">${currentRoute === "buy" ? "شراء السيارات" : "بيع السيارات"}</h1>
+          ${currentRoute === "sell" ? `<div class="card"><p class="muted">حاب تبيع سيارتك؟ انتقل إلى خانة <b>إضافة إعلان</b> لنشرها.</p></div>` : ""}
+          <div class="grid">${list.map(carCardHTML).join("")}</div>
         `;
-      }).join("");
+        return;
+      }
+
+      if (currentRoute === "rent") {
+        const list = state.cars.filter(c => c.mode === "rent");
+        container.innerHTML = `
+          <h1 class="section-title">كراء السيارات (وكالات)</h1>
+          <div class="grid">${list.map(carCardHTML).join("")}</div>
+        `;
+        return;
+      }
+
+      if (currentRoute === "search") {
+        container.innerHTML = `
+          <h1 class="section-title">بحث</h1>
+          <div class="card row-gap">
+            <input id="qInput" placeholder="ابحث بالموديل أو الوكالة..." oninput="runSearch()" />
+            <select id="qWilaya" onchange="runSearch()">
+              <option value="all">كل الولايات</option>
+              <option value="الجزائر">الجزائر</option>
+              <option value="وهران">وهران</option>
+              <option value="البليدة">البليدة</option>
+            </select>
+          </div>
+          <div class="grid" id="searchGrid">${state.cars.map(carCardHTML).join("")}</div>
+        `;
+        return;
+      }
+
+      if (currentRoute === "add") {
+        container.innerHTML = `
+          <h1 class="section-title">إضافة إعلان</h1>
+          <form class="card" onsubmit="addCar(event)">
+            <div class="field"><label>اسم السيارة / الموديل</label><input id="cTitle" required placeholder="مثال: Golf 8" /></div>
+            <div class="row-gap">
+              <div class="field"><label>النوع</label>
+                <select id="cMode">
+                  <option value="sale">بيع</option>
+                  <option value="rent">كراء (وكالة)</option>
+                </select>
+              </div>
+              <div class="field"><label>الولاية</label><input id="cWilaya" required placeholder="الجزائر" /></div>
+            </div>
+            <div class="field"><label>السعر</label><input id="cPrice" required placeholder="مثال: 6,000 دج / يوم" /></div>
+            <div class="field"><label>اسم الوكالة أو البائع</label><input id="cAgency" required placeholder="وكالة BSR" /></div>
+            <button class="btn" type="submit">نشر الإعلان</button>
+          </form>
+        `;
+        return;
+      }
+
+      if (currentRoute === "my-ads") {
+        const mine = state.cars.filter(c => c.owner === (state.user?.email || "me"));
+        container.innerHTML = `
+          <h1 class="section-title">إعلاناتي</h1>
+          ${mine.length ? `<div class="grid">${mine.map(carCardHTML).join("")}</div>` : `<div class="card"><p class="muted">ما عندكش إعلانات منشورة بعد.</p></div>`}
+        `;
+        return;
+      }
+
+      if (currentRoute === "account") {
+        container.innerHTML = `
+          <h1 class="section-title">حسابي</h1>
+          <div class="card">
+            <p><strong>اسم المستخدم:</strong> ${state.user?.username || "-"}</p>
+            <p class="muted" style="margin-top:6px;"><strong>البريد:</strong> ${state.user?.email || "-"}</p>
+            <p class="muted" style="margin-top:4px;"><strong>طريقة الدخول:</strong> ${state.user?.provider || "Email"}</p>
+            <button class="btn" style="margin-top:14px;" onclick="logout()">تسجيل الخروج</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentRoute === "settings") {
+        container.innerHTML = `
+          <h1 class="section-title">إعدادات</h1>
+          <div class="card">
+            <p style="margin-bottom:10px;"><strong>المظهر الحالي:</strong> ${state.theme === "dark" ? "داكن" : "أبيض"}</p>
+            <button class="btn" onclick="toggleTheme()">تبديل المظهر (داكن / أبيض)</button>
+          </div>
+        `;
+      }
     }
 
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-        currentType = tab.dataset.type;
-        renderCars();
+    function runSearch() {
+      const q = (document.getElementById("qInput")?.value || "").trim().toLowerCase();
+      const w = document.getElementById("qWilaya")?.value || "all";
+      const filtered = state.cars.filter(c => {
+        const okW = w === "all" || c.wilaya === w;
+        const okQ = !q || c.title.toLowerCase().includes(q) || c.agency.toLowerCase().includes(q);
+        return okW && okQ;
       });
-    });
-
-    searchInput.addEventListener("input", renderCars);
-    wilayaSelect.addEventListener("change", renderCars);
-    sortSelect.addEventListener("change", renderCars);
-
-    function openModal() { document.getElementById("modal").classList.add("open"); }
-    function closeModal() { document.getElementById("modal").classList.remove("open"); }
-
-    function sendToWhatsApp() {
-      // بدّل هذا الرقم برقمك الخاص (بصيغة 213...)
-      const adminPhone = "213550000000";
-      const type = document.getElementById("mType").value;
-      const name = document.getElementById("mName").value || "غير محدد";
-      const car = document.getElementById("mCar").value || "غير محدد";
-      const wilaya = document.getElementById("mWilaya").value || "غير محدد";
-      const price = document.getElementById("mPrice").value || "غير محدد";
-
-      const text = encodeURIComponent(
-        `طلب نشر جديد على AutoDZ:\n- النوع: ${type}\n- الاسم/الوكالة: ${name}\n- السيارة: ${car}\n- الولاية: ${wilaya}\n- السعر: ${price}`
-      );
-      window.open(`https://wa.me/${adminPhone}?text=${text}`, "_blank");
-      closeModal();
+      document.getElementById("searchGrid").innerHTML = filtered.length
+        ? filtered.map(carCardHTML).join("")
+        : `<div class="card"><p class="muted">لا توجد نتائج.</p></div>`;
     }
 
-    renderCars();
+    function addCar(e) {
+      e.preventDefault();
+      state.cars.unshift({
+        id: Date.now(),
+        title: document.getElementById("cTitle").value.trim(),
+        mode: document.getElementById("cMode").value,
+        wilaya: document.getElementById("cWilaya").value.trim(),
+        price: document.getElementById("cPrice").value.trim(),
+        agency: document.getElementById("cAgency").value.trim(),
+        owner: state.user?.email || "me",
+        img: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=800&q=80"
+      });
+      saveState();
+      showToast("تمت إضافة الإعلان");
+      navigate("my-ads");
+    }
+
+    function logout() {
+      state.user = null;
+      saveState();
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("authScreen").classList.add("active");
+    }
   </script>
 </body>
 </html>
+>
